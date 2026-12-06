@@ -30,6 +30,7 @@ main{max-width:980px;margin:0 auto;padding:14px}
 .en i{color:var(--mut)}
 mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .act{margin-top:8px;display:flex;gap:6px}
+.act a.lk{font-size:12px;padding:3px 9px;border:1px solid var(--ac);border-radius:8px;color:var(--ac);text-decoration:none}
 .act button{padding:3px 9px;font-size:12px}
 .pg{display:flex;gap:8px;justify-content:center;margin:14px 0;align-items:center}
 .ch{cursor:pointer;padding:8px 10px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;gap:10px}
@@ -45,7 +46,7 @@ body.dark .gr.sahih{color:#7fe0ad}body.dark .gr.hasan{background:#4a3a08;color:#
 </head>
 <body>
 <header>
- <h1>📖 Lector de Hadices — Bujari · Muslim · Abu Dawud · At-Tirmidhi · An-Nasa'i · Ibn Maja</h1>
+ <h1>🔎 Buscador de Hadices — 6 libros + Muwatta Malik + 40 Nawawi/Qudsi/Dehlawi · <a href="leer.html" style="color:var(--ac)">📖 Ir al lector</a></h1>
  <div class="row books" id="books"></div>
  <div class="row" style="margin-top:8px">
   <input type="search" id="q" placeholder="Buscar (árabe sin harakat, o inglés). Varias palabras = todas deben aparecer" autofocus>
@@ -77,7 +78,11 @@ const BOOKS=[
  {k:'dawud',n:'Sunan Abu Dawud',s:'Abu Dawud'},
  {k:'tirmidhi',n:'Jami at-Tirmidhi',s:'At-Tirmidhi'},
  {k:'nasai',n:"Sunan an-Nasa'i",s:"An-Nasa'i"},
- {k:'majah',n:'Sunan Ibn Maja',s:'Ibn Maja'}];
+ {k:'majah',n:'Sunan Ibn Maja',s:'Ibn Maja'},
+ {k:'malik',n:'Muwatta Malik',s:'Muwatta Malik'},
+ {k:'nawawi',n:'40 de an-Nawawi',s:'40 Nawawi'},
+ {k:'qudsi',n:'40 Qudsi',s:'40 Qudsi'},
+ {k:'dehlawi',n:'40 Dehlawi',s:'40 Dehlawi'}];
 window.H={};
 const loaded={};
 const $=id=>document.getElementById(id);
@@ -184,7 +189,7 @@ function card(b,h,t,r_note){
  return `<div class="h">${nt}<div class="meta"><span><b>${b.short}</b> · hadiz nº ${h.id}${h.an?` <span title="Numeración árabe (Abd al-Baqi)">· nº árabe ${h.an}</span>`:''}</span><span>${ch?esc(ch.english):''}</span></div>
  ${h.grades?`<div>${h.grades.map(x=>`<span class="gr ${gcls(x.g)}">${esc(x.n)}: <b>${esc(x.g)}</b></span>`).join('')}</div>`:''}
  <div class="ar">${hl(h.arabic,(mode==='ar'||mode==='both'||mode==='none')?t.ar:[],true,r_note&&r_note.red)}</div>${en}
- <div class="act"><button class="sec" onclick="cp(this)" data-t="${encodeURIComponent(h.arabic+'\n\n['+b.short+' · nº '+h.id+']')}">Copiar árabe</button></div></div>`;
+ <div class="act"><a class="sec lk" target="_blank" href="leer.html#b=${b.k}&h=${h.id}">📖 Leer en contexto</a><button class="sec" onclick="cp(this)" data-t="${encodeURIComponent(h.arabic+'\n\n['+b.short+' · nº '+h.id+']')}">Copiar árabe</button></div></div>`;
 }
 function cp(b){navigator.clipboard.writeText(decodeURIComponent(b.dataset.t));b.textContent='✓ Copiado';setTimeout(()=>b.textContent='Copiar árabe',1200)}
 function render(){
@@ -248,7 +253,7 @@ function similar(sel,q,skip){
   const {m:ix,N}=getIdx(k);const sc=new Map();
   uq.forEach(w=>{const a=ix.get(w);if(!a||a.length>N*0.3)return;const idf=Math.log(N/a.length);a.forEach(i=>sc.set(i,(sc.get(i)||0)+idf))});
   const cand=[...sc.entries()].sort((x,y)=>y[1]-x[1]).slice(0,120);
-  const d=H[k];const b={short:BOOKS.find(x=>x.k===k).s,chm:d.chm};
+  const d=H[k];const b={k,short:BOOKS.find(x=>x.k===k).s,chm:d.chm};
   cand.forEach(([i])=>{
    const h=d.hadiths[i];if(skip.has(h)||!gOk(h))return;
    const w=WRD(h);const pr=lcsAlign(q,w);const L=pr.length;
@@ -287,7 +292,7 @@ async function search(){
  const fz=phrase&&ta.length>=3&&(mode==='ar'||mode==='both');
  const ex=[],near=[];const counts={};
  sel.forEach(k=>{
-  const d=H[k];const b={short:BOOKS.find(x=>x.k===k).s,chm:d.chm};let c=0;
+  const d=H[k];const b={k,short:BOOKS.find(x=>x.k===k).s,chm:d.chm};let c=0;
   d.hadiths.forEach(h=>{
    const okA=terms.ar.every(x=>NAR(h).includes(x)),okE=terms.en.every(x=>h.nen.includes(x)),okF=terms.en.every(x=>h.nfr.includes(x));
    const hit=gOk(h)&&(mode==='ar'?okA:mode==='en'?okE:mode==='fr'?okF:(okA||okE||okF));
@@ -320,14 +325,14 @@ $('chap').onchange=async()=>{
  const sel=selected();if(sel.length!==1||!$('chap').value)return;
  const d=await loadBook(sel[0]);const id=+$('chap').value;
  mode='none';terms={ar:[],en:[]};
- const b={short:BOOKS.find(x=>x.k===sel[0]).s,chm:d.chm};
+ const b={k:sel[0],short:BOOKS.find(x=>x.k===sel[0]).s,chm:d.chm};
  results=d.hadiths.filter(h=>h.chapterId===id&&gOk(h)).map(h=>({b,h}));page=0;
  $('info').textContent=results.length+' hadices en este capítulo';render();
 };
 $('gonum').onclick=async()=>{
  const sel=selected();const n=+$('num').value;if(!sel.length||!n)return;
  await Promise.all(sel.map(loadBook));mode='none';terms={ar:[],en:[]};results=[];
- sel.forEach(k=>{const d=H[k];const b={short:BOOKS.find(x=>x.k===k).s,chm:d.chm};const h=d.hadiths.find(x=>x.id===n)||d.hadiths.find(x=>x.an===n);if(h)results.push({b,h})});
+ sel.forEach(k=>{const d=H[k];const b={k,short:BOOKS.find(x=>x.k===k).s,chm:d.chm};const h=d.hadiths.find(x=>x.id===n)||d.hadiths.find(x=>x.an===n);if(h)results.push({b,h})});
  page=0;$('info').textContent=results.length?'Hadiz nº '+n+' (numeración estándar del libro; en Muslim también vale el nº árabe)':'No existe ese número.';render();
 };
 $('fs').oninput=()=>document.documentElement.style.setProperty('--fs',$('fs').value+'px');

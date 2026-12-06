@@ -2,13 +2,16 @@
 
 Lector local (sin servidor ni internet) de los 6 libros: Sahih al-Bujari, Sahih Muslim, Sunan Abu Dawud, Jami at-Tirmidhi, Sunan an-Nasa'i y Sunan Ibn Maja.
 
-Abre `index.html` en el navegador.
+Abre `index.html` (buscador) o `leer.html` (lector con capítulos) en el navegador.
+
+Libros: Bujari, Muslim, Abu Dawud, At-Tirmidhi, An-Nasa'i, Ibn Maja, Muwatta Malik, 40 de an-Nawawi, 40 Qudsi y 40 de Shah Waliullah Dehlawi.
 
 - Búsqueda en árabe (sin harakat ni puntuación) e inglés.
 - Solo entre comillas (palabras del Profeta ﷺ), con casilla para desactivarlo.
 - Avisa si a tu hadiz le falta, le sobra o le cambia una palabra, y marca en rojo el sitio.
 - Detecta hadices muy parecidos aunque cambien varias palabras (porcentaje de parecido).
 - Grado de cada hadiz (Sahih / Hasan / Daif) por calificador, con filtro.
+- `leer.html`: lector por libro y capítulo, con barra lateral, paginación, traducción en/fr, grados, resalte de las palabras del Profeta ﷺ y recuerda dónde te quedaste.
 - Capítulos, ir a hadiz por número estándar, tamaño de letra, modo oscuro.
 
 ## Datos
