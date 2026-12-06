@@ -49,7 +49,7 @@ body.dark .gr.sahih{color:#7fe0ad}body.dark .gr.hasan{background:#4a3a08;color:#
  <div class="row books" id="books"></div>
  <div class="row" style="margin-top:8px">
   <input type="search" id="q" placeholder="Buscar (árabe sin harakat, o inglés). Varias palabras = todas deben aparecer" autofocus>
-  <select id="lang"><option value="ar">Buscar en árabe</option><option value="en">Buscar en inglés</option><option value="both">Ambos</option></select>
+  <select id="lang"><option value="ar">Buscar en árabe</option><option value="en">Buscar en inglés</option><option value="fr">Buscar en francés</option><option value="both">Todos</option></select>
   <label style="font-size:13px" title="Busca la frase seguida. Si en el hadiz falta, sobra o cambia una palabra, lo avisa. Desmárcalo para buscar palabras sueltas en cualquier orden."><input type="checkbox" id="phrase" checked> frase (avisa si falta/sobra una palabra)</label>
   <button id="go">Buscar</button>
  </div>
@@ -61,7 +61,7 @@ body.dark .gr.sahih{color:#7fe0ad}body.dark .gr.hasan{background:#4a3a08;color:#
   <select id="gcls" title="Filtrar por grado"><option value="">Grado: cualquiera</option><option value="sahih">Sahih</option><option value="hasan">Hasan</option><option value="daif">Daif</option><option value="sin">Sin grado</option></select>
   <select id="gwho" title="Calificador"><option value="">Calificador: cualquiera</option><option>Al-Albani</option><option>Zubair Ali Zai</option><option>Darussalam</option></select>
   <label style="font-size:13px" title="Busca y marca solo el texto del Profeta entre comillas, sin la cadena de transmisores"><input type="checkbox" id="onlyq" checked> solo entre comillas " "</label>
-  <label style="font-size:13px"><input type="checkbox" id="showen" checked> inglés</label>
+  <select id="tr" title="Traducción a mostrar"><option value="en">Traducción: inglés</option><option value="fr">Traducción: francés</option><option value="no">Sin traducción</option></select>
   <label style="font-size:13px"><input type="checkbox" id="dk"> oscuro</label>
  </div>
 </header>
@@ -129,7 +129,7 @@ function loadBook(k){
    d.chm={};d.chapters.forEach(c=>d.chm[c.id]=c);
    d.hadiths.forEach((h,i)=>{
     h.nar=norm(h.arabic,true);
-    const e=h.english||{};h.en=((e.narrator||'')+' '+(e.text||''));h.nen=norm(h.en);
+    const e=h.english||{};h.en=((e.narrator||'')+' '+(e.text||''));h.nen=norm(h.en);h.nfr=norm(h.fr||'');
    });
    res(d)};
   sc.onerror=()=>rej(new Error('No se pudo cargar data/'+k+'.js (¿existe la carpeta data?)'));
@@ -178,11 +178,12 @@ function hl(text,termsList,isAr,red){
 function card(b,h,t,r_note){
  const ch=b.chm[h.chapterId];
  const e=h.english||{};
- const en=$('showen').checked?`<div class="en"><i>${hl(e.narrator||'',mode!=='ar'?t.en:[],false)}</i> ${hl(e.text||'',mode!=='ar'?t.en:[],false)}</div>`:'';
+ const TR=$('tr').value,hs=(mode==='en'&&TR==='en')||(mode==='fr'&&TR==='fr')||mode==='both';
+ const en=TR==='en'?`<div class="en"><i>${hl(e.narrator||'',hs?t.en:[],false)}</i> ${hl(e.text||'',hs?t.en:[],false)}</div>`:TR==='fr'?(h.fr?`<div class="en">${hl(h.fr,hs?t.en:[],false)}</div>`:`<div class="en"><i>Traducción francesa no disponible para este hadiz/libro.</i></div>`):'';
  const nt=r_note?`<div><span class="nt ${r_note.c}">${r_note.t}</span></div>`:'';
  return `<div class="h">${nt}<div class="meta"><span><b>${b.short}</b> · hadiz nº ${h.id}${h.an?` <span title="Numeración árabe (Abd al-Baqi)">· nº árabe ${h.an}</span>`:''}</span><span>${ch?esc(ch.english):''}</span></div>
  ${h.grades?`<div>${h.grades.map(x=>`<span class="gr ${gcls(x.g)}">${esc(x.n)}: <b>${esc(x.g)}</b></span>`).join('')}</div>`:''}
- <div class="ar">${hl(h.arabic,mode!=='en'?t.ar:[],true,r_note&&r_note.red)}</div>${en}
+ <div class="ar">${hl(h.arabic,(mode==='ar'||mode==='both'||mode==='none')?t.ar:[],true,r_note&&r_note.red)}</div>${en}
  <div class="act"><button class="sec" onclick="cp(this)" data-t="${encodeURIComponent(h.arabic+'\n\n['+b.short+' · nº '+h.id+']')}">Copiar árabe</button></div></div>`;
 }
 function cp(b){navigator.clipboard.writeText(decodeURIComponent(b.dataset.t));b.textContent='✓ Copiado';setTimeout(()=>b.textContent='Copiar árabe',1200)}
@@ -283,13 +284,13 @@ async function search(){
  try{await Promise.all(sel.map(loadBook))}catch(e){$('out').innerHTML='<div class="err">'+e.message+'</div>';return}
  const ta=norm(q).split(' ').filter(Boolean),te=norm(q).split(' ').filter(Boolean);
  terms={ar:phrase?[ta.join(' ')]:ta,en:phrase?[te.join(' ')]:te};
- const fz=phrase&&ta.length>=3&&mode!=='en';
+ const fz=phrase&&ta.length>=3&&(mode==='ar'||mode==='both');
  const ex=[],near=[];const counts={};
  sel.forEach(k=>{
   const d=H[k];const b={short:BOOKS.find(x=>x.k===k).s,chm:d.chm};let c=0;
   d.hadiths.forEach(h=>{
-   const okA=terms.ar.every(x=>NAR(h).includes(x)),okE=terms.en.every(x=>h.nen.includes(x));
-   const hit=gOk(h)&&(mode==='ar'?okA:mode==='en'?okE:(okA||okE));
+   const okA=terms.ar.every(x=>NAR(h).includes(x)),okE=terms.en.every(x=>h.nen.includes(x)),okF=terms.en.every(x=>h.nfr.includes(x));
+   const hit=gOk(h)&&(mode==='ar'?okA:mode==='en'?okE:mode==='fr'?okF:(okA||okE||okF));
    if(hit){ex.push({b,h,note:fz&&okA?{c:'ok',t:'✓ Coincide exacto'}:null});c++;return}
    if(fz&&gOk(h)){
     const r=fuzzy(WRD(h),ta);
@@ -331,7 +332,7 @@ $('gonum').onclick=async()=>{
 };
 $('fs').oninput=()=>document.documentElement.style.setProperty('--fs',$('fs').value+'px');
 document.documentElement.style.setProperty('--fs','24px');
-$('showen').onchange=render;$('onlyq').onchange=()=>{ONLYQ=$('onlyq').checked;if($('q').value.trim()&&results.length)search();else render()};
+$('tr').onchange=render;$('onlyq').onchange=()=>{ONLYQ=$('onlyq').checked;if($('q').value.trim()&&results.length)search();else render()};
 $('dk').onchange=()=>document.body.classList.toggle('dark',$('dk').checked);
 </script>
 </body>
