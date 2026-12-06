@@ -37,6 +37,9 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .ch .a{direction:rtl;font-family:"Amiri",serif;font-size:18px}
 .nt{display:inline-block;margin:0 0 8px;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:600}.nt.ok{background:rgba(31,122,77,.15);color:var(--ac)}.nt.p{background:#e6ecfb;color:#27408b}body.dark .nt.p{background:#1f2c52;color:#aac0ff}.nt.w{background:#fff1c9;color:#7a5200}body.dark .nt.w{background:#4a3a08;color:#ffd98a}
 .red{color:#d11a1a;font-weight:700;background:rgba(209,26,26,.12);border-radius:3px;padding:0 2px;text-decoration:underline wavy #d11a1a}.gap{color:#d11a1a;font-weight:700;background:rgba(209,26,26,.14);border:1px dashed #d11a1a;border-radius:4px;padding:0 5px;margin:0 3px;font-size:.85em}
+.gr{display:inline-block;margin:0 4px 4px 0;padding:2px 8px;border-radius:12px;font-size:12px;border:1px solid var(--bd)}
+.gr.sahih{background:rgba(31,122,77,.14);color:#136b40;border-color:#1f7a4d}.gr.hasan{background:#fff1c9;color:#7a5200;border-color:#d9a400}.gr.daif{background:#fde8e8;color:#8a1c1c;border-color:#d11a1a}.gr.otro{color:var(--mut)}
+body.dark .gr.sahih{color:#7fe0ad}body.dark .gr.hasan{background:#4a3a08;color:#ffd98a}body.dark .gr.daif{background:#4a1616;color:#ffb3b3}
 .err{background:#fde8e8;color:#8a1c1c;padding:12px;border-radius:8px}
 </style>
 </head>
@@ -55,6 +58,8 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
   <input type="number" id="num" min="1" placeholder="Nº de hadiz" style="width:120px">
   <button class="sec" id="gonum">Ir</button>
   <label style="font-size:13px">Tamaño <input type="range" id="fs" min="16" max="40" value="24"></label>
+  <select id="gcls" title="Filtrar por grado"><option value="">Grado: cualquiera</option><option value="sahih">Sahih</option><option value="hasan">Hasan</option><option value="daif">Daif</option><option value="sin">Sin grado</option></select>
+  <select id="gwho" title="Calificador"><option value="">Calificador: cualquiera</option><option>Al-Albani</option><option>Zubair Ali Zai</option><option>Darussalam</option></select>
   <label style="font-size:13px" title="Busca y marca solo el texto del Profeta entre comillas, sin la cadena de transmisores"><input type="checkbox" id="onlyq" checked> solo entre comillas " "</label>
   <label style="font-size:13px"><input type="checkbox" id="showen" checked> inglés</label>
   <label style="font-size:13px"><input type="checkbox" id="dk"> oscuro</label>
@@ -88,6 +93,13 @@ function matnMask(text){
  return m;
 }
 let ONLYQ=true;
+function gcls(g){g=(g||'').toLowerCase();if(/da.?if|maudu|munkar|shadh|mawdu/.test(g))return 'daif';if(g.includes('hasan'))return 'hasan';if(g.includes('sahih'))return 'sahih';return 'otro'}
+function gOk(h){
+ const c=$('gcls').value,w=$('gwho').value;if(!c&&!w)return true;
+ const gs=h.grades||[];
+ if(c==='sin')return !gs.length;
+ return gs.some(x=>(!w||x.n===w)&&(!c||gcls(x.g)===c));
+}
 function nmap(text,mask){
  // texto normalizado + mapa a posiciones originales; puntuación = espacio
  let n='',map=[],prevSp=true;
@@ -168,7 +180,8 @@ function card(b,h,t,r_note){
  const e=h.english||{};
  const en=$('showen').checked?`<div class="en"><i>${hl(e.narrator||'',mode!=='ar'?t.en:[],false)}</i> ${hl(e.text||'',mode!=='ar'?t.en:[],false)}</div>`:'';
  const nt=r_note?`<div><span class="nt ${r_note.c}">${r_note.t}</span></div>`:'';
- return `<div class="h">${nt}<div class="meta"><span><b>${b.short}</b> · hadiz nº ${h.id}</span><span>${ch?esc(ch.arabic)+' — '+esc(ch.english):''}</span></div>
+ return `<div class="h">${nt}<div class="meta"><span><b>${b.short}</b> · hadiz nº ${h.id}${h.an?` <span title="Numeración árabe (Abd al-Baqi)">· nº árabe ${h.an}</span>`:''}</span><span>${ch?esc(ch.english):''}</span></div>
+ ${h.grades?`<div>${h.grades.map(x=>`<span class="gr ${gcls(x.g)}">${esc(x.n)}: <b>${esc(x.g)}</b></span>`).join('')}</div>`:''}
  <div class="ar">${hl(h.arabic,mode!=='en'?t.ar:[],true,r_note&&r_note.red)}</div>${en}
  <div class="act"><button class="sec" onclick="cp(this)" data-t="${encodeURIComponent(h.arabic+'\n\n['+b.short+' · nº '+h.id+']')}">Copiar árabe</button></div></div>`;
 }
@@ -236,7 +249,7 @@ function similar(sel,q,skip){
   const cand=[...sc.entries()].sort((x,y)=>y[1]-x[1]).slice(0,120);
   const d=H[k];const b={short:BOOKS.find(x=>x.k===k).s,chm:d.chm};
   cand.forEach(([i])=>{
-   const h=d.hadiths[i];if(skip.has(h))return;
+   const h=d.hadiths[i];if(skip.has(h)||!gOk(h))return;
    const w=WRD(h);const pr=lcsAlign(q,w);const L=pr.length;
    if(L<3)return;
    const cov=L/m;const span=pr[L-1][1]-pr[0][1]+1;const prec=L/span;
@@ -276,9 +289,9 @@ async function search(){
   const d=H[k];const b={short:BOOKS.find(x=>x.k===k).s,chm:d.chm};let c=0;
   d.hadiths.forEach(h=>{
    const okA=terms.ar.every(x=>NAR(h).includes(x)),okE=terms.en.every(x=>h.nen.includes(x));
-   const hit=mode==='ar'?okA:mode==='en'?okE:(okA||okE);
+   const hit=gOk(h)&&(mode==='ar'?okA:mode==='en'?okE:(okA||okE));
    if(hit){ex.push({b,h,note:fz&&okA?{c:'ok',t:'✓ Coincide exacto'}:null});c++;return}
-   if(fz){
+   if(fz&&gOk(h)){
     const r=fuzzy(WRD(h),ta);
     if(r){near.push({b,h,note:r});c++}
    }
@@ -300,21 +313,21 @@ bw.addEventListener('change',async()=>{
  const sel=selected();const c=$('chap');c.innerHTML='<option value="">— Capítulos del libro —</option>';
  if(sel.length!==1)return;
  const d=await loadBook(sel[0]);
- d.chapters.forEach(ch=>c.insertAdjacentHTML('beforeend',`<option value="${ch.id}">${ch.id}. ${esc(ch.arabic)} — ${esc(ch.english)}</option>`));
+ d.chapters.forEach(ch=>c.insertAdjacentHTML('beforeend',`<option value="${ch.id}">${ch.id}. ${esc(ch.english)}</option>`));
 });
 $('chap').onchange=async()=>{
  const sel=selected();if(sel.length!==1||!$('chap').value)return;
  const d=await loadBook(sel[0]);const id=+$('chap').value;
  mode='none';terms={ar:[],en:[]};
  const b={short:BOOKS.find(x=>x.k===sel[0]).s,chm:d.chm};
- results=d.hadiths.filter(h=>h.chapterId===id).map(h=>({b,h}));page=0;
+ results=d.hadiths.filter(h=>h.chapterId===id&&gOk(h)).map(h=>({b,h}));page=0;
  $('info').textContent=results.length+' hadices en este capítulo';render();
 };
 $('gonum').onclick=async()=>{
  const sel=selected();const n=+$('num').value;if(!sel.length||!n)return;
  await Promise.all(sel.map(loadBook));mode='none';terms={ar:[],en:[]};results=[];
- sel.forEach(k=>{const d=H[k];const b={short:BOOKS.find(x=>x.k===k).s,chm:d.chm};const h=d.hadiths.find(x=>x.id===n);if(h)results.push({b,h})});
- page=0;$('info').textContent=results.length?'Hadiz nº '+n+' (numeración interna del dataset, no la oficial del libro)':'No existe ese número.';render();
+ sel.forEach(k=>{const d=H[k];const b={short:BOOKS.find(x=>x.k===k).s,chm:d.chm};const h=d.hadiths.find(x=>x.id===n)||d.hadiths.find(x=>x.an===n);if(h)results.push({b,h})});
+ page=0;$('info').textContent=results.length?'Hadiz nº '+n+' (numeración estándar del libro; en Muslim también vale el nº árabe)':'No existe ese número.';render();
 };
 $('fs').oninput=()=>document.documentElement.style.setProperty('--fs',$('fs').value+'px');
 document.documentElement.style.setProperty('--fs','24px');
