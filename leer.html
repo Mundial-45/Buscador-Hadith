@@ -7,12 +7,14 @@ details.set summary{cursor:pointer;font-weight:700;color:var(--ac)}
 select,input[type=number]{padding:.4rem .6rem;border:1px solid var(--bd);border-radius:.6rem;background:var(--bg);color:var(--tx);font-size:.9rem}
 button.b{padding:.4rem .9rem;border:1px solid var(--ac);background:var(--ac);color:#fff;border-radius:.6rem;cursor:pointer;font-size:.85rem}
 button.s{background:transparent;color:var(--ac)}button:disabled{opacity:.4}
-.chl{display:flex;flex-direction:column;gap:.5rem}
-.chr{display:flex;align-items:center;gap:.8rem;background:var(--card);border:1px solid var(--bd);border-radius:1rem;padding:.8rem 1rem;cursor:pointer}
+.chl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.chr{min-width:0}.chr .nm{min-width:0;overflow-wrap:anywhere}
+@media(min-width:760px){.chl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:340px){.chl{grid-template-columns:minmax(0,1fr)}}
+/*CHR*/.chr{display:flex;align-items:center;gap:.75rem;padding:1rem;border-radius:1.25rem;color:#fff;min-height:96px;box-shadow:0 6px 14px rgba(0,0,0,.18);cursor:pointer;border:1px solid rgba(255,255,255,.12);background:linear-gradient(135deg,#6b7280,#374151)}
 .chr:active{transform:scale(.98)}
-.chr .n{flex:none;min-width:2.2rem;height:2.2rem;border-radius:.6rem;background:linear-gradient(135deg,#059669,#047857);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.9rem;padding:0 .4rem}
-.chr .nm{flex:1;line-height:1.4;text-align:start}.chr .nm .a{direction:rtl;font-family:'Amiri','Traditional Arabic',serif;font-size:1.25rem;font-weight:700}.chr .nm .e{direction:ltr;font-size:.82rem;color:var(--mut)}.chr .ct{color:var(--mut);font-size:.8rem;white-space:nowrap}
-.h{background:var(--card);border:1px solid var(--bd);border-radius:1rem;padding:.9rem;margin-bottom:.75rem}
+.chr .n{flex:none;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:800;font-size:1rem;color:#fff}
+.chr .nm{flex:1;line-height:1.4;text-align:start}.chr .nm .a{direction:rtl;font-family:'Amiri','Traditional Arabic',serif;font-size:1.25rem;font-weight:700}.chr .nm .e{direction:ltr;font-size:.82rem;color:rgba(255,255,255,.88)}.chr .ct{color:rgba(255,255,255,.9);font-size:.8rem;white-space:nowrap}
+.h{background:var(--card);border:1px solid var(--bd);border-radius:1.25rem;padding:1rem;margin-bottom:.75rem;box-shadow:0 6px 14px rgba(0,0,0,.12)}
 .h.hit{outline:3px solid var(--ac)}
 .meta{font-size:.78rem;color:var(--mut);margin-bottom:.4rem;display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.meta b{color:var(--ac)}
 .arx{white-space:pre-line;direction:rtl;text-align:right;font-family:"Amiri","Traditional Arabic","Scheherazade New",serif;font-size:var(--fs);line-height:2.1}
@@ -52,8 +54,8 @@ function settings(){
  <select id="gf"><option value="">${t('gAll')}</option><option value="sahih">${t('sahih')}</option><option value="hasan">${t('hasan')}</option><option value="daif">${t('daif')}</option></select>
  <label>${t('font')} <input type="range" id="fs" min="18" max="44" value="${LS.g('fs','26')}"></label></div>
  <div class="row"><input type="number" id="num" placeholder="${t('num')}" style="width:120px"><button class="b" id="gb">${t('go')}</button></div></details>`;
- $('tr').value=LS.g('tr','en');document.documentElement.style.setProperty('--fs',LS.g('fs','26')+'px');
- $('tr').onchange=()=>{LS.s('tr',$('tr').value);if(chap!=null)renderCh()};
+ $('tr').value=LS.g('tr_'+LANG,LANG==='ar'?'no':LANG==='fr'?'fr':'en');document.documentElement.style.setProperty('--fs',LS.g('fs','26')+'px');
+ $('tr').onchange=()=>{LS.s('tr_'+LANG,$('tr').value);if(chap!=null)renderCh()};
  $('gf').onchange=()=>{if(chap!=null)openChap(chap)};
  $('fs').oninput=()=>{document.documentElement.style.setProperty('--fs',$('fs').value+'px');LS.s('fs',$('fs').value)};
  const jump=()=>{const n=+$('num').value;if(!n||!cur)return;const h=cur.hadiths.find(x=>x.id===n)||cur.hadiths.find(x=>x.an===n);if(h)go('b='+book+'&h='+h.id);else alert(t('noNum'))};
@@ -61,7 +63,7 @@ function settings(){
 }
 function gOk(h){const f=$('gf')?$('gf').value:'';return !f||(h.grades||[]).some(x=>gcls(x.g)===f)}
 function chAr(c){return c.arabic||(cur.chapters.length===1?(BK(book).ar):'')}
-function chHtml(c){const a=chAr(c);const e=esc(c.english);return a?`<div class="a" dir="rtl">${esc(a)}</div>`+(LANG==='ar'?'':`<div class="e">${e}</div>`):`<div class="e" style="font-size:.95rem;color:var(--tx)">${e}</div>`}
+function chHtml(c){const a=chAr(c);const e=esc(c.english);return a?`<div class="a" dir="rtl">${esc(a)}</div>`+(LANG==='ar'?'':`<div class="e">${e}</div>`):`<div class="e" style="font-size:.95rem;color:#fff">${e}</div>`}
 function showChapters(){
  chap=null;const b=BK(book);setTitle(bn(b));
  $('sub').textContent=cur.chapters.length+' '+t('chapters')+' · '+cur.hadiths.length+' '+t('hadiths')+(cur.chapters.some(c=>chAr(c))?'':' — '+t('noChapTr'));
