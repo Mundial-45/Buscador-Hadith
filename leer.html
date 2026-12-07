@@ -10,7 +10,7 @@ button.s{background:transparent;color:var(--ac)}button:disabled{opacity:.4}
 .chl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.chr{min-width:0}.chr .nm{min-width:0;overflow-wrap:break-word;word-break:normal}
 @media(min-width:760px){.chl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:340px){.chl{grid-template-columns:minmax(0,1fr)}}
-/*CHR*/.chr{display:flex;align-items:center;gap:.5rem;padding:.7rem .7rem;border-radius:1.25rem;color:#fff;min-height:96px;box-shadow:0 6px 14px rgba(0,0,0,.18);cursor:pointer;border:1px solid rgba(255,255,255,.12);background:linear-gradient(135deg,#6b7280,#374151)}
+/*CHR*/.chr{display:flex;align-items:center;gap:.5rem;padding:.7rem .7rem;border-radius:1.25rem;color:#fff;min-height:96px;box-shadow:0 6px 14px rgba(0,0,0,.18);cursor:pointer;border:1px solid rgba(255,255,255,.12)}
 .chr:active{transform:scale(.98)}
 .chr .n{flex:none;width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:800;font-size:.9rem;color:#fff}
 .chr .nm{flex:1;line-height:1.4;text-align:start}.chr .nm .a{direction:rtl;font-family:'Amiri Quran','Amiri',serif;font-size:1.1rem;line-height:1.7;font-weight:700}.chr .nm .e{direction:ltr;font-size:.82rem;color:rgba(255,255,255,.88)}.chr .ct{color:rgba(255,255,255,.9);font-size:.8rem;white-space:nowrap}
@@ -68,7 +68,7 @@ function showChapters(){
  chap=null;const b=BK(book);setTitle(bn(b));
  $('sub').textContent=cur.chapters.length+' '+t('chapters')+' · '+cur.hadiths.length+' '+t('hadiths')+(cur.chapters.some(c=>chAr(c))?'':' — '+t('noChapTr'));
  $('pg1').innerHTML=$('pg2').innerHTML='';
- $('out').innerHTML='<div class="chl">'+cur.chapters.map(c=>`<div class="chr" data-c="${c.id}"><div class="n">${c.id}</div><div class="nm">${chHtml(c)}<div class="ct">${(cur.byCh[c.id]||[]).length} ${t('hadiths')}</div></div></div>`).join('')+'</div>';
+ $('out').innerHTML='<div class="chl">'+cur.chapters.map(c=>`<div class="chr g${BOOKS.findIndex(x=>x.k===book)+1}" data-c="${c.id}"><div class="n">${c.id}</div><div class="nm">${chHtml(c)}<div class="ct">${(cur.byCh[c.id]||[]).length} ${t('hadiths')}</div></div></div>`).join('')+'</div>';
  $('out').onclick=e=>{const r=e.target.closest('.chr');if(r)go('b='+book+'&c='+r.dataset.c)};
  scrollTo(0,0);
 }
