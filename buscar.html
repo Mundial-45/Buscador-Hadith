@@ -269,7 +269,9 @@ function similar(sel,q,skip){
   const d=H[k];const b={k,short:bn(BOOKS.find(x=>x.k===k)),chm:d.chm};
   cand.forEach(([i])=>{
    const h=d.hadiths[i];if(skip.has(h)||!gOk(h))return;
-   const w=WRD(h);const pr=lcsAlign(q,w);const L=pr.length;
+   const w=WRD(h);let pr=lcsAlign(q,w);
+   {const W=2*m+6;let bi=0,bj=-1;for(let i=0,j=0;i<pr.length;i++){if(j<i)j=i;while(j+1<pr.length&&pr[j+1][1]-pr[i][1]<W)j++;if(j-i>bj-bi){bi=i;bj=j}}if(bj>=bi)pr=pr.slice(bi,bj+1)}
+   const L=pr.length;
    if(L<3)return;
    const cov=L/m;const span=pr[L-1][1]-pr[0][1]+1;const prec=L/span;
    const score=cov*0.65+prec*0.35;

@@ -31,7 +31,7 @@ main{flex:1 1 auto;width:100%;max-width:980px;margin:0 auto;padding:.75rem}
 .foot{text-align:center;color:var(--mut);font-size:.8rem;padding:.75rem}
 .soon{margin:.75rem 0;padding:.6rem .9rem;border-radius:.9rem;background:rgba(217,119,6,.12);color:#92400e;font-size:.85rem;border:1px dashed #d97706}
 body.dark .soon{color:#fbbf24}
-.g10{background:linear-gradient(135deg,#ca8a04,#854d0e)}
+.g11{background:linear-gradient(135deg,#0369a1,#075985)}.g12{background:linear-gradient(135deg,#65a30d,#3f6212)}.g13{background:linear-gradient(135deg,#e11d48,#9f1239)}.g14{background:linear-gradient(135deg,#0f766e,#115e59)}.g15{background:linear-gradient(135deg,#7c3aed,#5b21b6)}.g16{background:linear-gradient(135deg,#be185d,#831843)}.g17{background:linear-gradient(135deg,#ca8a04,#854d0e)}.g10{background:linear-gradient(135deg,#ca8a04,#854d0e)}
 .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
 .card{min-width:0;min-height:80px;padding:.5rem .6rem;border-radius:1rem;gap:.5rem}
 .card .ic{width:40px;height:40px;font-size:22px;border-radius:11px}
