@@ -2,7 +2,7 @@
 
 Lector local (sin servidor ni internet) de los 6 libros: Sahih al-Bujari, Sahih Muslim, Sunan Abu Dawud, Jami at-Tirmidhi, Sunan an-Nasa'i y Sunan Ibn Maja.
 
-Abre `index.html`: pantalla de inicio con tarjetas (como la app Zad al-Qulub): primero el buscador y luego los 10 libros. Al entrar en un libro salen sus capítulos y después los hadices. Interfaz en español, árabe, francés e inglés; hadices en árabe, inglés y francés (el español no está disponible todavía).
+Abre `index.html`: pantalla de inicio con tarjetas (como la app Zad al-Qulub): primero el buscador y luego los 10 libros. Al entrar en un libro salen sus capítulos y después los hadices. Interfaz (inicio, buscador y lector) en árabe, francés e inglés; hadices en árabe, inglés y francés (el español no está disponible todavía). Títulos de capítulo en árabe en los 6 libros principales (Muwatta y los 40 solo en inglés).
 
 `buscar.html` = buscador, `leer.html` = lector por libro y capítulo.
 

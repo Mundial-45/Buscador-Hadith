@@ -45,47 +45,52 @@ body.dark .gr.sahih{color:#7fe0ad}body.dark .gr.hasan{background:#4a3a08;color:#
 </style>
 </head>
 <body>
-<header>
- <h1>🔎 Buscador de Hadices — 6 libros + Muwatta Malik + 40 Nawawi/Qudsi/Dehlawi · <a href="index.html" style="color:var(--ac)">🏠 Inicio</a></h1>
- <div class="row books" id="books"></div>
- <div class="row" style="margin-top:8px">
-  <input type="search" id="q" placeholder="Buscar (árabe sin harakat, o inglés). Varias palabras = todas deben aparecer" autofocus>
-  <select id="lang"><option value="ar">Buscar en árabe</option><option value="en">Buscar en inglés</option><option value="fr">Buscar en francés</option><option value="both">Todos</option></select>
-  <label style="font-size:13px" title="Busca la frase seguida. Si en el hadiz falta, sobra o cambia una palabra, lo avisa. Desmárcalo para buscar palabras sueltas en cualquier orden."><input type="checkbox" id="phrase" checked> frase (avisa si falta/sobra una palabra)</label>
-  <button id="go">Buscar</button>
- </div>
- <div class="row" style="margin-top:8px">
-  <select id="chap"><option value="">— Capítulos del libro —</option></select>
-  <input type="number" id="num" min="1" placeholder="Nº de hadiz" style="width:120px">
-  <button class="sec" id="gonum">Ir</button>
-  <label style="font-size:13px">Tamaño <input type="range" id="fs" min="16" max="40" value="24"></label>
-  <select id="gcls" title="Filtrar por grado"><option value="">Grado: cualquiera</option><option value="sahih">Sahih</option><option value="hasan">Hasan</option><option value="daif">Daif</option><option value="sin">Sin grado</option></select>
-  <select id="gwho" title="Calificador"><option value="">Calificador: cualquiera</option><option>Al-Albani</option><option>Zubair Ali Zai</option><option>Darussalam</option></select>
-  <label style="font-size:13px" title="Busca y marca solo el texto del Profeta entre comillas, sin la cadena de transmisores"><input type="checkbox" id="onlyq" checked> solo entre comillas " "</label>
-  <select id="tr" title="Traducción a mostrar"><option value="en">Traducción: inglés</option><option value="fr">Traducción: francés</option><option value="no">Sin traducción</option></select>
-  <label style="font-size:13px"><input type="checkbox" id="dk"> oscuro</label>
- </div>
-</header>
+<header id="hd"></header>
 <main>
- <div class="info" id="info">Elige uno o varios libros y busca, o abre un capítulo. Los datos se cargan solo cuando seleccionas el libro.</div>
+ <div class="info" id="info"></div>
  <div id="out"></div>
  <div class="pg" id="pg"></div>
 </main>
+<script src="shared.js"></script>
 <script>
-const BOOKS=[
- {k:'bukhari',n:'Sahih al-Bujari',s:'Bujari'},
- {k:'muslim',n:'Sahih Muslim',s:'Muslim'},
- {k:'dawud',n:'Sunan Abu Dawud',s:'Abu Dawud'},
- {k:'tirmidhi',n:'Jami at-Tirmidhi',s:'At-Tirmidhi'},
- {k:'nasai',n:"Sunan an-Nasa'i",s:"An-Nasa'i"},
- {k:'majah',n:'Sunan Ibn Maja',s:'Ibn Maja'},
- {k:'malik',n:'Muwatta Malik',s:'Muwatta Malik'},
- {k:'nawawi',n:'40 de an-Nawawi',s:'40 Nawawi'},
- {k:'qudsi',n:'40 Qudsi',s:'40 Qudsi'},
- {k:'dehlawi',n:'40 Dehlawi',s:'40 Dehlawi'}];
+
+
+const SD={
+es:{title:'Buscador de hadices',home:'Inicio',ph:'Buscar (árabe sin harakat, inglés o francés). Varias palabras = todas deben aparecer',sAr:'Buscar en árabe',sEn:'Buscar en inglés',sFr:'Buscar en francés',sAll:'Todos',phrase:'frase (avisa si falta/sobra una palabra)',phraseT:'Busca la frase seguida. Si en el hadiz falta, sobra o cambia una palabra, lo avisa. Desmárcalo para buscar palabras sueltas en cualquier orden.',go:'Buscar',chaps:'— Capítulos del libro —',num:'Nº de hadiz',jump:'Ir',size:'Tamaño',gAny:'Grado: cualquiera',gNone:'Sin grado',who:'Calificador: cualquiera',onlyq:'solo entre comillas " "',onlyqT:'Busca y marca solo el texto del Profeta entre comillas, sin la cadena de transmisores',trT:'Traducción a mostrar',trEn:'Traducción: inglés',trFr:'Traducción: francés',trNo:'Sin traducción',dark:'oscuro',intro:'Elige uno o varios libros y busca, o abre un capítulo. Los datos se cargan solo cuando seleccionas el libro.',loadErr:'No se pudo cargar',pickBook:'Selecciona al menos un libro.',typeQ:'Escribe algo que buscar.',loading:'Cargando y buscando…',results:'resultados',exact:'exactos',oneDiff:'con una palabra de diferencia',similar:'parecidos',punct:'La puntuación se ignora.',inCh:'hadices en este capítulo',hadithNo:'Hadiz nº',numInfo:'numeración estándar del libro; en Muslim también vale el nº árabe',noNum:'No existe ese número.',copied:'✓ Copiado',copy:'Copiar árabe',read:'📖 Leer en contexto',arNo:'nº árabe',noFr:'Traducción francesa no disponible para este hadiz/libro.',okx:'✓ Coincide exacto',lack:'⚠ En TU hadiz FALTA la palabra «{a}» (en rojo)',extra:'⚠ En TU hadiz SOBRA la palabra «{a}» (el libro no la tiene)',diff:'⚠ En TU hadiz una palabra es DISTINTA: tú pusiste «{a}» · el libro dice «{b}» (en rojo)',extraFirst:'⚠ En TU hadiz SOBRA la primera palabra: «{a}» (el libro no la tiene)',extraLast:'⚠ En TU hadiz SOBRA la última palabra: «{a}» (el libro no la tiene)',simA:'≈ Parecido {p}% — coinciden {l} de {m} palabras de tu texto',simB:'. En TU hadiz SOBRAN: ',simC:'. En TU hadiz FALTAN {n} palabra(s) (en rojo)',gapMine:'sobra en el tuyo:',gapYou:'tú:'},
+ar:{title:'البحث في الأحاديث',home:'الرئيسية',ph:'ابحث (عربي بلا تشكيل، إنجليزي أو فرنسي). عدة كلمات = يجب أن تظهر كلها',sAr:'بحث بالعربية',sEn:'بحث بالإنجليزية',sFr:'بحث بالفرنسية',sAll:'الكل',phrase:'عبارة (ينبّه إن نقصت أو زادت كلمة)',phraseT:'يبحث عن العبارة متصلة وينبّه إن نقصت كلمة أو زادت أو تغيّرت. ألغِ التحديد للبحث عن كلمات متفرقة.',go:'بحث',chaps:'— أبواب الكتاب —',num:'رقم الحديث',jump:'اذهب',size:'الحجم',gAny:'الدرجة: أي',gNone:'بلا درجة',who:'المحكّم: أي',onlyq:'بين علامتي التنصيص فقط " "',onlyqT:'يبحث ويظلّل نص الحديث بين علامتي التنصيص فقط دون السند',trT:'الترجمة المعروضة',trEn:'الترجمة: الإنجليزية',trFr:'الترجمة: الفرنسية',trNo:'بلا ترجمة',dark:'داكن',intro:'اختر كتابًا أو أكثر ثم ابحث، أو افتح بابًا. تُحمَّل البيانات عند اختيار الكتاب.',loadErr:'تعذّر التحميل',pickBook:'اختر كتابًا واحدًا على الأقل.',typeQ:'اكتب ما تبحث عنه.',loading:'جارٍ التحميل والبحث…',results:'نتيجة',exact:'مطابقة',oneDiff:'بفارق كلمة',similar:'متشابهة',punct:'تُهمل علامات الترقيم.',inCh:'حديثًا في هذا الباب',hadithNo:'الحديث رقم',numInfo:'الترقيم المعتمد للكتاب؛ وفي مسلم يصلح أيضًا الرقم العربي',noNum:'لا يوجد هذا الرقم.',copied:'✓ نُسخ',copy:'نسخ النص',read:'📖 اقرأ في سياقه',arNo:'الرقم العربي',noFr:'الترجمة الفرنسية غير متوفرة لهذا الحديث/الكتاب.',okx:'✓ مطابق تمامًا',lack:'⚠ في حديثك تنقص الكلمة «{a}» (بالأحمر)',extra:'⚠ في حديثك زائدة الكلمة «{a}» (ليست في الكتاب)',diff:'⚠ في حديثك كلمة مختلفة: كتبتَ «{a}» · والكتاب «{b}» (بالأحمر)',extraFirst:'⚠ في حديثك زائدة الكلمة الأولى: «{a}» (ليست في الكتاب)',extraLast:'⚠ في حديثك زائدة الكلمة الأخيرة: «{a}» (ليست في الكتاب)',simA:'≈ تشابه {p}% — تطابقت {l} من {m} كلمة من نصّك',simB:'. الزائد في حديثك: ',simC:'. الناقص في حديثك {n} كلمة (بالأحمر)',gapMine:'زائد عندك:',gapYou:'أنت:'},
+fr:{title:'Recherche de hadiths',home:'Accueil',ph:'Rechercher (arabe sans voyelles, anglais ou français). Plusieurs mots = tous doivent apparaître',sAr:'Chercher en arabe',sEn:'Chercher en anglais',sFr:'Chercher en français',sAll:'Tous',phrase:'phrase (signale un mot en trop ou manquant)',phraseT:'Cherche la phrase d’un seul tenant. Signale un mot manquant, en trop ou différent. Décochez pour chercher des mots séparés, dans n’importe quel ordre.',go:'Chercher',chaps:'— Chapitres du livre —',num:'N° du hadith',jump:'Aller',size:'Taille',gAny:'Degré : tous',gNone:'Sans degré',who:'Évaluateur : tous',onlyq:'seulement entre guillemets " "',onlyqT:'Cherche et surligne seulement le texte du Prophète entre guillemets, sans la chaîne de transmission',trT:'Traduction à afficher',trEn:'Traduction : anglais',trFr:'Traduction : français',trNo:'Sans traduction',dark:'sombre',intro:'Choisissez un ou plusieurs livres et cherchez, ou ouvrez un chapitre. Les données se chargent quand vous choisissez le livre.',loadErr:'Chargement impossible',pickBook:'Choisissez au moins un livre.',typeQ:'Écrivez ce que vous cherchez.',loading:'Chargement et recherche…',results:'résultats',exact:'exacts',oneDiff:'à un mot près',similar:'similaires',punct:'La ponctuation est ignorée.',inCh:'hadiths dans ce chapitre',hadithNo:'Hadith n°',numInfo:'numérotation standard du livre ; pour Muslim, le n° arabe marche aussi',noNum:'Ce numéro n’existe pas.',copied:'✓ Copié',copy:'Copier l’arabe',read:'📖 Lire en contexte',arNo:'n° arabe',noFr:'Traduction française indisponible pour ce hadith/livre.',okx:'✓ Correspondance exacte',lack:'⚠ Dans VOTRE hadith il MANQUE le mot « {a} » (en rouge)',extra:'⚠ Dans VOTRE hadith le mot « {a} » est EN TROP (absent du livre)',diff:'⚠ Dans VOTRE hadith un mot est DIFFÉRENT : vous avez mis « {a} » · le livre dit « {b} » (en rouge)',extraFirst:'⚠ Dans VOTRE hadith le premier mot est EN TROP : « {a} » (absent du livre)',extraLast:'⚠ Dans VOTRE hadith le dernier mot est EN TROP : « {a} » (absent du livre)',simA:'≈ Similaire à {p}% — {l} mots sur {m} de votre texte correspondent',simB:'. EN TROP dans VOTRE hadith : ',simC:'. Il MANQUE {n} mot(s) dans VOTRE hadith (en rouge)',gapMine:'en trop chez vous :',gapYou:'vous :'},
+en:{title:'Hadith search',home:'Home',ph:'Search (Arabic without diacritics, English or French). Several words = all must appear',sAr:'Search in Arabic',sEn:'Search in English',sFr:'Search in French',sAll:'All',phrase:'phrase (flags a missing/extra word)',phraseT:'Searches the phrase as a whole and flags a missing, extra or different word. Untick to search separate words in any order.',go:'Search',chaps:'— Book chapters —',num:'Hadith no.',jump:'Go',size:'Size',gAny:'Grade: any',gNone:'No grade',who:'Grader: any',onlyq:'only between quotes " "',onlyqT:'Searches and highlights only the Prophet’s words between quotes, not the chain of narrators',trT:'Translation to show',trEn:'Translation: English',trFr:'Translation: French',trNo:'No translation',dark:'dark',intro:'Pick one or more books and search, or open a chapter. Data loads when you select the book.',loadErr:'Could not load',pickBook:'Select at least one book.',typeQ:'Type something to search.',loading:'Loading and searching…',results:'results',exact:'exact',oneDiff:'one word off',similar:'similar',punct:'Punctuation is ignored.',inCh:'hadiths in this chapter',hadithNo:'Hadith no.',numInfo:'standard book numbering; for Muslim the Arabic number works too',noNum:'That number does not exist.',copied:'✓ Copied',copy:'Copy Arabic',read:'📖 Read in context',arNo:'Arabic no.',noFr:'French translation not available for this hadith/book.',okx:'✓ Exact match',lack:'⚠ YOUR hadith is MISSING the word “{a}” (in red)',extra:'⚠ YOUR hadith has an EXTRA word “{a}” (not in the book)',diff:'⚠ A word in YOUR hadith is DIFFERENT: you wrote “{a}” · the book says “{b}” (in red)',extraFirst:'⚠ YOUR hadith has an EXTRA first word: “{a}” (not in the book)',extraLast:'⚠ YOUR hadith has an EXTRA last word: “{a}” (not in the book)',simA:'≈ {p}% similar — {l} of {m} words of your text match',simB:'. EXTRA in YOUR hadith: ',simC:'. YOUR hadith is MISSING {n} word(s) (in red)',gapMine:'extra in yours:',gapYou:'you:'}};
+function S(k,o){let x=(SD[LANG]||SD.en)[k]||SD.es[k]||k;if(o)for(const q in o)x=x.replace('{'+q+'}',o[q]);return x}
 window.H={};
 const loaded={};
 const $=id=>document.getElementById(id);
+renderHeader();
+function renderHeader(){
+ $('hd').innerHTML=`<h1>🔎 ${S('title')} · <a href="index.html" style="color:var(--ac)">🏠 ${S('home')}</a></h1>
+ <div class="row books" id="books"></div>
+ <div class="row" style="margin-top:8px">
+  <input type="search" id="q" placeholder="${S('ph')}" autofocus>
+  <select id="lang"><option value="ar">${S('sAr')}</option><option value="en">${S('sEn')}</option><option value="fr">${S('sFr')}</option><option value="both">${S('sAll')}</option></select>
+  <label style="font-size:13px" title="${S('phraseT')}"><input type="checkbox" id="phrase" checked> ${S('phrase')}</label>
+  <button id="go">${S('go')}</button>
+ </div>
+ <div class="row" style="margin-top:8px">
+  <select id="chap"><option value="">${S('chaps')}</option></select>
+  <input type="number" id="num" min="1" placeholder="${S('num')}" style="width:120px">
+  <button class="sec" id="gonum">${S('jump')}</button>
+  <label style="font-size:13px">${S('size')} <input type="range" id="fs" min="16" max="40" value="24"></label>
+  <select id="gcls"><option value="">${S('gAny')}</option><option value="sahih">${T[LANG].sahih}</option><option value="hasan">${T[LANG].hasan}</option><option value="daif">${T[LANG].daif}</option><option value="sin">${S('gNone')}</option></select>
+  <select id="gwho"><option value="">${S('who')}</option><option>Al-Albani</option><option>Zubair Ali Zai</option><option>Darussalam</option></select>
+  <label style="font-size:13px" title="${S('onlyqT')}"><input type="checkbox" id="onlyq" checked> ${S('onlyq')}</label>
+  <select id="tr" title="${S('trT')}"><option value="en">${S('trEn')}</option><option value="fr">${S('trFr')}</option><option value="no">${S('trNo')}</option></select>
+  <label style="font-size:13px"><input type="checkbox" id="dk"> ${S('dark')}</label>
+  <select id="lg"><option value="ar">AR</option><option value="fr">FR</option><option value="en">EN</option></select>
+ </div>`;
+ $('info').textContent=S('intro');
+ $('lg').value=LANG;$('lg').onchange=e=>{LS.s('lang',e.target.value);location.reload()};
+ $('dk').checked=LS.g('dk','0')==='1';
+}
+
 const PAGE=30;
 const DIA=/[ؐ-ًؚ-ٰٟۖ-ۭـ]/;
 const SKIP=/[ؤئء]/;
@@ -122,7 +127,7 @@ function NAR(h){return ONLYQ?h.nar:(h.narF||(h.narF=norm(h.arabic)))}
 function WRD(h){const k=ONLYQ?'w1':'w0';return h[k]||(h[k]=NAR(h).split(' '))}
 function esc(s){return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 const bw=$('books');
-BOOKS.forEach((b,i)=>{bw.insertAdjacentHTML('beforeend',`<label><input type="checkbox" value="${b.k}"><span>${b.n}</span></label>`)});
+BOOKS.forEach((b,i)=>{bw.insertAdjacentHTML('beforeend',`<label><input type="checkbox" value="${b.k}"><span>${bn(b)}</span></label>`)});
 function selected(){return [...bw.querySelectorAll('input:checked')].map(i=>i.value)}
 function loadBook(k){
  if(loaded[k])return loaded[k];
@@ -137,7 +142,7 @@ function loadBook(k){
     const e=h.english||{};h.en=((e.narrator||'')+' '+(e.text||''));h.nen=norm(h.en);h.nfr=norm(h.fr||'');
    });
    res(d)};
-  sc.onerror=()=>rej(new Error('No se pudo cargar data/'+k+'.js (¿existe la carpeta data?)'));
+  sc.onerror=()=>rej(new Error(S('loadErr')+' data/'+k+'.js'));
   document.head.appendChild(sc);
  });
  return loaded[k];
@@ -155,14 +160,14 @@ function hl(text,termsList,isAr,red){
   if(red&&red.multi){
    red.yel.forEach(i=>setCls(wr[i],1));
    red.reds.forEach(i=>setCls(wr[i],2));
-   red.gaps.forEach(g=>{const w=wr[g.wi];addGap(w?(g.after?w[1]:w[0]):text.length,`<span class="gap" title="sobra en tu hadiz">⟦ sobra en el tuyo: ${esc(g.text)} ⟧</span>`)});
+   red.gaps.forEach(g=>{const w=wr[g.wi];addGap(w?(g.after?w[1]:w[0]):text.length,`<span class="gap" >⟦ ${S('gapMine')} ${esc(g.text)} ⟧</span>`)});
   }else{
    termsList.forEach(tm=>{if(!tm)return;let p=0;while((p=n.indexOf(tm,p))>-1){for(let x=map[p];x<map[p+tm.length-1]+1;x++)cls[x]=1;p+=tm.length}});
    if(red){
     const w=wr[red.wi];
     if(red.k==='extra'||red.k==='diff'){ setCls(w,2);
-     if(red.k==='diff')addGap(w?w[1]:text.length,`<span class="gap" title="lo que pusiste tú">⟦ tú: ${esc(red.word)} ⟧</span>`) }
-    else addGap(w?w[0]:text.length,`<span class="gap" title="sobra en tu hadiz">⟦ sobra en el tuyo: ${esc(red.word)} ⟧</span>`);
+     if(red.k==='diff')addGap(w?w[1]:text.length,`<span class="gap" title="lo que pusiste tú">⟦ ${S('gapYou')} ${esc(red.word)} ⟧</span>`) }
+    else addGap(w?w[0]:text.length,`<span class="gap" >⟦ ${S('gapMine')} ${esc(red.word)} ⟧</span>`);
    }
   }
   let out='',i=0;
@@ -184,14 +189,14 @@ function card(b,h,t,r_note){
  const ch=b.chm[h.chapterId];
  const e=h.english||{};
  const TR=$('tr').value,hs=(mode==='en'&&TR==='en')||(mode==='fr'&&TR==='fr')||mode==='both';
- const en=TR==='en'?`<div class="en"><i>${hl(e.narrator||'',hs?t.en:[],false)}</i> ${hl(e.text||'',hs?t.en:[],false)}</div>`:TR==='fr'?(h.fr?`<div class="en">${hl(h.fr,hs?t.en:[],false)}</div>`:`<div class="en"><i>Traducción francesa no disponible para este hadiz/libro.</i></div>`):'';
+ const en=TR==='en'?`<div class="en"><i>${hl(e.narrator||'',hs?t.en:[],false)}</i> ${hl(e.text||'',hs?t.en:[],false)}</div>`:TR==='fr'?(h.fr?`<div class="en">${hl(h.fr,hs?t.en:[],false)}</div>`:`<div class="en"><i>${S('noFr')}</i></div>`):'';
  const nt=r_note?`<div><span class="nt ${r_note.c}">${r_note.t}</span></div>`:'';
- return `<div class="h">${nt}<div class="meta"><span><b>${b.short}</b> · hadiz nº ${h.id}${h.an?` <span title="Numeración árabe (Abd al-Baqi)">· nº árabe ${h.an}</span>`:''}</span><span>${ch?esc(ch.english):''}</span></div>
+ return `<div class="h">${nt}<div class="meta"><span><b>${b.short}</b> · ${S('hadithNo')} ${h.id}${h.an?` <span title="Abd al-Baqi">· ${S('arNo')} ${h.an}</span>`:''}</span><span>${ch?(ch.arabic?esc(ch.arabic)+' — ':'')+esc(ch.english):''}</span></div>
  ${h.grades?`<div>${h.grades.map(x=>`<span class="gr ${gcls(x.g)}">${esc(x.n)}: <b>${esc(x.g)}</b></span>`).join('')}</div>`:''}
  <div class="ar">${hl(h.arabic,(mode==='ar'||mode==='both'||mode==='none')?t.ar:[],true,r_note&&r_note.red)}</div>${en}
- <div class="act"><a class="sec lk" target="_blank" href="leer.html#b=${b.k}&h=${h.id}">📖 Leer en contexto</a><button class="sec" onclick="cp(this)" data-t="${encodeURIComponent(h.arabic+'\n\n['+b.short+' · nº '+h.id+']')}">Copiar árabe</button></div></div>`;
+ <div class="act"><a class="sec lk" target="_blank" href="leer.html#b=${b.k}&h=${h.id}">${S('read')}</a><button class="sec" onclick="cp(this)" data-t="${encodeURIComponent(h.arabic+'\n\n['+b.short+' · nº '+h.id+']')}">${S('copy')}</button></div></div>`;
 }
-function cp(b){navigator.clipboard.writeText(decodeURIComponent(b.dataset.t));b.textContent='✓ Copiado';setTimeout(()=>b.textContent='Copiar árabe',1200)}
+function cp(b){navigator.clipboard.writeText(decodeURIComponent(b.dataset.t));b.textContent=S('copied');setTimeout(()=>b.textContent=S('copy'),1200)}
 function render(){
  const out=$('out');const t={ar:terms.ar||[],en:terms.en||[]};
  const slice=results.slice(page*PAGE,(page+1)*PAGE);
@@ -208,7 +213,7 @@ function fuzzy(w,q){
  for(let i=0;i<w.length;i++){
   if(w[i]!==q[0])continue;
   let a=0;while(a<m&&i+a<w.length&&w[i+a]===q[a])a++;
-  if(a>=m)return {c:'ok',t:'✓ Coincide exacto'};
+  if(a>=m)return {c:'ok',t:S('okx')};
  }
  for(let i=0;i<w.length;i++){
   if(w[i]!==q[0])continue;
@@ -216,16 +221,16 @@ function fuzzy(w,q){
   const r=m-a; // palabras de q pendientes desde el fallo
   if(r<1||a<1)continue;
   if(i+a+r<=w.length&&eq(q,a,w,i+a+1,r)&&i+a+1+r<=w.length)
-   return {c:'w',t:`⚠ En TU hadiz FALTA la palabra «${w[i+a]}» (en rojo)`,red:{k:'extra',wi:i+a}};
+   return {c:'w',t:S('lack',{a:w[i+a]}),red:{k:'extra',wi:i+a}};
   if(r>=2&&i+a+r-1<=w.length&&eq(q,a+1,w,i+a,r-1))
-   return {c:'w',t:`⚠ En TU hadiz SOBRA la palabra «${q[a]}» (el libro no la tiene)`,red:{k:'miss',wi:i+a,word:q[a]}};
+   return {c:'w',t:S('extra',{a:q[a]}),red:{k:'miss',wi:i+a,word:q[a]}};
   if(r>=2&&i+a+r<=w.length&&eq(q,a+1,w,i+a+1,r-1))
-   return {c:'w',t:`⚠ En TU hadiz una palabra es DISTINTA: tú pusiste «${q[a]}» · el libro dice «${w[i+a]}» (en rojo)`,red:{k:'diff',wi:i+a,word:q[a]}};
+   return {c:'w',t:S('diff',{a:q[a],b:w[i+a]}),red:{k:'diff',wi:i+a,word:q[a]}};
  }
  if(m>=4){
   for(let i=0;i+m-1<=w.length;i++){
-   if(eq(q,1,w,i,m-1))return {c:'w',e:1,t:`⚠ En TU hadiz SOBRA la primera palabra: «${q[0]}» (el libro no la tiene)`,red:{k:'miss',wi:i,word:q[0]}};
-   if(eq(q,0,w,i,m-1))return {c:'w',e:1,t:`⚠ En TU hadiz SOBRA la última palabra: «${q[m-1]}» (el libro no la tiene)`,red:{k:'miss',wi:i+m-1,word:q[m-1]}};
+   if(eq(q,1,w,i,m-1))return {c:'w',e:1,t:S('extraFirst',{a:q[0]}),red:{k:'miss',wi:i,word:q[0]}};
+   if(eq(q,0,w,i,m-1))return {c:'w',e:1,t:S('extraLast',{a:q[m-1]}),red:{k:'miss',wi:i+m-1,word:q[m-1]}};
   }
  }
  return null;
@@ -253,7 +258,7 @@ function similar(sel,q,skip){
   const {m:ix,N}=getIdx(k);const sc=new Map();
   uq.forEach(w=>{const a=ix.get(w);if(!a||a.length>N*0.3)return;const idf=Math.log(N/a.length);a.forEach(i=>sc.set(i,(sc.get(i)||0)+idf))});
   const cand=[...sc.entries()].sort((x,y)=>y[1]-x[1]).slice(0,120);
-  const d=H[k];const b={k,short:BOOKS.find(x=>x.k===k).s,chm:d.chm};
+  const d=H[k];const b={k,short:bn(BOOKS.find(x=>x.k===k)),chm:d.chm};
   cand.forEach(([i])=>{
    const h=d.hadiths[i];if(skip.has(h)||!gOk(h))return;
    const w=WRD(h);const pr=lcsAlign(q,w);const L=pr.length;
@@ -272,9 +277,9 @@ function similar(sel,q,skip){
     const g=gaps[gaps.length-1]; if(g&&g.wi===wi&&g.after===after&&g.lastQ===x-1){g.text+=' '+q[x];g.lastQ=x}else gaps.push({wi,after,text:q[x],lastQ:x});
    }
    const pct=Math.round(score*100);
-   let t=`≈ Parecido ${pct}% — coinciden ${L} de ${m} palabras de tu texto`;
-   if(unq.length)t+=`. En TU hadiz SOBRAN: «${unq.slice(0,8).join('» «')}»${unq.length>8?' …':''}`;
-   if(reds.length)t+=`. En TU hadiz FALTAN ${reds.length} palabra${reds.length>1?'s':''} (en rojo)`;
+   let t=S('simA',{p:pct,l:L,m:m});
+   if(unq.length)t+=S('simB')+'«'+unq.slice(0,8).join('» «')+'»'+(unq.length>8?' …':'');
+   if(reds.length)t+=S('simC',{n:reds.length});
    out.push({b,h,score,note:{c:'p',t,red:{multi:true,yel,reds,gaps}}});
   });
  });
@@ -282,9 +287,9 @@ function similar(sel,q,skip){
 }
 async function search(){
  const sel=selected();const q=$('q').value.trim();
- if(!sel.length){$('info').textContent='Selecciona al menos un libro.';return}
- if(!q){$('info').textContent='Escribe algo que buscar.';return}
- $('info').textContent='Cargando y buscando…';
+ if(!sel.length){$('info').textContent=S('pickBook');return}
+ if(!q){$('info').textContent=S('typeQ');return}
+ $('info').textContent=S('loading');
  ONLYQ=$('onlyq').checked;mode=$('lang').value;const phrase=$('phrase').checked;
  try{await Promise.all(sel.map(loadBook))}catch(e){$('out').innerHTML='<div class="err">'+e.message+'</div>';return}
  const ta=norm(q).split(' ').filter(Boolean),te=norm(q).split(' ').filter(Boolean);
@@ -292,11 +297,11 @@ async function search(){
  const fz=phrase&&ta.length>=3&&(mode==='ar'||mode==='both');
  const ex=[],near=[];const counts={};
  sel.forEach(k=>{
-  const d=H[k];const b={k,short:BOOKS.find(x=>x.k===k).s,chm:d.chm};let c=0;
+  const d=H[k];const b={k,short:bn(BOOKS.find(x=>x.k===k)),chm:d.chm};let c=0;
   d.hadiths.forEach(h=>{
    const okA=terms.ar.every(x=>NAR(h).includes(x)),okE=terms.en.every(x=>h.nen.includes(x)),okF=terms.en.every(x=>h.nfr.includes(x));
    const hit=gOk(h)&&(mode==='ar'?okA:mode==='en'?okE:mode==='fr'?okF:(okA||okE||okF));
-   if(hit){ex.push({b,h,note:fz&&okA?{c:'ok',t:'✓ Coincide exacto'}:null});c++;return}
+   if(hit){ex.push({b,h,note:fz&&okA?{c:'ok',t:S('okx')}:null});c++;return}
    if(fz&&gOk(h)){
     const r=fuzzy(WRD(h),ta);
     if(r){near.push({b,h,note:r});c++}
@@ -310,30 +315,30 @@ async function search(){
  results=ex.concat(near,sm);
  if(near.length)terms.ar=ta; // resalta palabras sueltas en las aproximadas
  page=0;
- $('info').textContent=results.length+' resultados'+(fz?` (${ex.length} exactos, ${near.length} con una palabra de diferencia, ${sm.length} parecidos)`:'')+' — '+Object.entries(counts).map(([k,v])=>k+': '+v).join(' · ')+'. La puntuación se ignora.';
+ $('info').textContent=results.length+' '+S('results')+(fz?` (${ex.length} ${S('exact')}, ${near.length} ${S('oneDiff')}, ${sm.length} ${S('similar')})`:'')+' — '+Object.entries(counts).map(([k,v])=>k+': '+v).join(' · ')+'. '+S('punct');
  render();
 }
 $('go').onclick=search;$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
 // capítulos
 bw.addEventListener('change',async()=>{
- const sel=selected();const c=$('chap');c.innerHTML='<option value="">— Capítulos del libro —</option>';
+ const sel=selected();const c=$('chap');c.innerHTML='<option value="">'+S('chaps')+'</option>';
  if(sel.length!==1)return;
  const d=await loadBook(sel[0]);
- d.chapters.forEach(ch=>c.insertAdjacentHTML('beforeend',`<option value="${ch.id}">${ch.id}. ${esc(ch.english)}</option>`));
+ d.chapters.forEach(ch=>c.insertAdjacentHTML('beforeend',`<option value="${ch.id}">${ch.id}. ${ch.arabic?esc(ch.arabic)+' — ':''}${esc(ch.english)}</option>`));
 });
 $('chap').onchange=async()=>{
  const sel=selected();if(sel.length!==1||!$('chap').value)return;
  const d=await loadBook(sel[0]);const id=+$('chap').value;
  mode='none';terms={ar:[],en:[]};
- const b={k:sel[0],short:BOOKS.find(x=>x.k===sel[0]).s,chm:d.chm};
+ const b={k:sel[0],short:bn(BOOKS.find(x=>x.k===sel[0])),chm:d.chm};
  results=d.hadiths.filter(h=>h.chapterId===id&&gOk(h)).map(h=>({b,h}));page=0;
- $('info').textContent=results.length+' hadices en este capítulo';render();
+ $('info').textContent=results.length+' '+S('inCh');render();
 };
 $('gonum').onclick=async()=>{
  const sel=selected();const n=+$('num').value;if(!sel.length||!n)return;
  await Promise.all(sel.map(loadBook));mode='none';terms={ar:[],en:[]};results=[];
- sel.forEach(k=>{const d=H[k];const b={k,short:BOOKS.find(x=>x.k===k).s,chm:d.chm};const h=d.hadiths.find(x=>x.id===n)||d.hadiths.find(x=>x.an===n);if(h)results.push({b,h})});
- page=0;$('info').textContent=results.length?'Hadiz nº '+n+' (numeración estándar del libro; en Muslim también vale el nº árabe)':'No existe ese número.';render();
+ sel.forEach(k=>{const d=H[k];const b={k,short:bn(BOOKS.find(x=>x.k===k)),chm:d.chm};const h=d.hadiths.find(x=>x.id===n)||d.hadiths.find(x=>x.an===n);if(h)results.push({b,h})});
+ page=0;$('info').textContent=results.length?S('hadithNo')+' '+n+' ('+S('numInfo')+')':S('noNum');render();
 };
 $('fs').oninput=()=>document.documentElement.style.setProperty('--fs',$('fs').value+'px');
 document.documentElement.style.setProperty('--fs','24px');

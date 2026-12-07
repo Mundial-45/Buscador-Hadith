@@ -11,7 +11,7 @@ button.s{background:transparent;color:var(--ac)}button:disabled{opacity:.4}
 .chr{display:flex;align-items:center;gap:.8rem;background:var(--card);border:1px solid var(--bd);border-radius:1rem;padding:.8rem 1rem;cursor:pointer}
 .chr:active{transform:scale(.98)}
 .chr .n{flex:none;min-width:2.2rem;height:2.2rem;border-radius:.6rem;background:linear-gradient(135deg,#059669,#047857);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.9rem;padding:0 .4rem}
-.chr .nm{flex:1;line-height:1.35;direction:ltr;text-align:start}.chr .ct{color:var(--mut);font-size:.8rem;white-space:nowrap}
+.chr .nm{flex:1;line-height:1.4;text-align:start}.chr .nm .a{direction:rtl;font-family:'Amiri','Traditional Arabic',serif;font-size:1.25rem;font-weight:700}.chr .nm .e{direction:ltr;font-size:.82rem;color:var(--mut)}.chr .ct{color:var(--mut);font-size:.8rem;white-space:nowrap}
 .h{background:var(--card);border:1px solid var(--bd);border-radius:1rem;padding:.9rem;margin-bottom:.75rem}
 .h.hit{outline:3px solid var(--ac)}
 .meta{font-size:.78rem;color:var(--mut);margin-bottom:.4rem;display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.meta b{color:var(--ac)}
@@ -60,11 +60,13 @@ function settings(){
  $('gb').onclick=jump;$('num').addEventListener('keydown',e=>{if(e.key==='Enter')jump()});
 }
 function gOk(h){const f=$('gf')?$('gf').value:'';return !f||(h.grades||[]).some(x=>gcls(x.g)===f)}
+function chAr(c){return c.arabic||(cur.chapters.length===1?(BK(book).ar):'')}
+function chHtml(c){const a=chAr(c);const e=esc(c.english);return a?`<div class="a" dir="rtl">${esc(a)}</div>`+(LANG==='ar'?'':`<div class="e">${e}</div>`):`<div class="e" style="font-size:.95rem;color:var(--tx)">${e}</div>`}
 function showChapters(){
  chap=null;const b=BK(book);setTitle(bn(b));
- $('sub').textContent=cur.chapters.length+' '+t('chapters')+' · '+cur.hadiths.length+' '+t('hadiths')+' — '+t('noChapTr');
+ $('sub').textContent=cur.chapters.length+' '+t('chapters')+' · '+cur.hadiths.length+' '+t('hadiths')+(cur.chapters.some(c=>chAr(c))?'':' — '+t('noChapTr'));
  $('pg1').innerHTML=$('pg2').innerHTML='';
- $('out').innerHTML='<div class="chl">'+cur.chapters.map(c=>`<div class="chr" data-c="${c.id}"><div class="n">${c.id}</div><div class="nm">${esc(c.english)}</div><div class="ct">${(cur.byCh[c.id]||[]).length}</div></div>`).join('')+'</div>';
+ $('out').innerHTML='<div class="chl">'+cur.chapters.map(c=>`<div class="chr" data-c="${c.id}"><div class="n">${c.id}</div><div class="nm">${chHtml(c)}</div><div class="ct">${(cur.byCh[c.id]||[]).length}</div></div>`).join('')+'</div>';
  $('out').onclick=e=>{const r=e.target.closest('.chr');if(r)go('b='+book+'&c='+r.dataset.c)};
  scrollTo(0,0);
 }
@@ -77,7 +79,7 @@ function renderCh(){
  const ch=cur.chm[chap];const T_=$('tr').value;
  setTitle(bn(BK(book)));
  const total=(cur.byCh[chap]||[]).length;
- $('sub').innerHTML=`<b>${t('chapter')} ${ch.id}</b> — <span dir="ltr">${esc(ch.english)}</span> · ${list.length}${list.length!==total?' '+t('ofN')+' '+total:''} ${t('inCh')}`;
+ $('sub').innerHTML=`<b>${t('chapter')} ${ch.id}</b> — ${chAr(ch)?`<span dir="rtl" style="font-family:Amiri,serif;font-size:1.1rem">${esc(chAr(ch))}</span> `:''}<span dir="ltr">${LANG==='ar'&&chAr(ch)?'':esc(ch.english)}</span> · ${list.length}${list.length!==total?' '+t('ofN')+' '+total:''} ${t('inCh')}`;
  $('out').onclick=null;
  const sl=list.slice(page*PAGE,(page+1)*PAGE);
  $('out').innerHTML=sl.map(h=>{
