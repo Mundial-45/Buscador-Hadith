@@ -13,11 +13,11 @@ button.s{background:transparent;color:var(--ac)}button:disabled{opacity:.4}
 /*CHR*/.chr{display:flex;align-items:center;gap:.75rem;padding:1rem;border-radius:1.25rem;color:#fff;min-height:96px;box-shadow:0 6px 14px rgba(0,0,0,.18);cursor:pointer;border:1px solid rgba(255,255,255,.12);background:linear-gradient(135deg,#6b7280,#374151)}
 .chr:active{transform:scale(.98)}
 .chr .n{flex:none;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:800;font-size:1rem;color:#fff}
-.chr .nm{flex:1;line-height:1.4;text-align:start}.chr .nm .a{direction:rtl;font-family:'Amiri','Traditional Arabic',serif;font-size:1.25rem;font-weight:700}.chr .nm .e{direction:ltr;font-size:.82rem;color:rgba(255,255,255,.88)}.chr .ct{color:rgba(255,255,255,.9);font-size:.8rem;white-space:nowrap}
+.chr .nm{flex:1;line-height:1.4;text-align:start}.chr .nm .a{direction:rtl;font-family:'Amiri Quran','Amiri',serif;font-size:1.25rem;font-weight:700}.chr .nm .e{direction:ltr;font-size:.82rem;color:rgba(255,255,255,.88)}.chr .ct{color:rgba(255,255,255,.9);font-size:.8rem;white-space:nowrap}
 .h{background:var(--card);border:1px solid var(--bd);border-radius:1.25rem;padding:1rem;margin-bottom:.75rem;box-shadow:0 6px 14px rgba(0,0,0,.12)}
 .h.hit{outline:3px solid var(--ac)}
 .meta{font-size:.78rem;color:var(--mut);margin-bottom:.4rem;display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.meta b{color:var(--ac)}
-.arx{white-space:pre-line;direction:rtl;text-align:right;font-family:"Amiri","Traditional Arabic","Scheherazade New",serif;font-size:var(--fs);line-height:2.1}
+.arx{white-space:pre-line;direction:rtl;text-align:right;font-family:"Amiri Quran","Amiri",serif;font-size:var(--fs);line-height:2.1}
 .arx .q{color:var(--ac);font-weight:700}
 .tr{direction:ltr;text-align:start;margin-top:.6rem;padding-top:.6rem;border-top:1px dashed var(--bd);font-size:.95rem;line-height:1.6}
 .tr::before{color:var(--mut);font-size:.7rem;font-weight:700;margin-inline-end:.3rem}.tr.en::before{content:"EN"}.tr.fr::before{content:"FR"}
@@ -81,7 +81,7 @@ function renderCh(){
  const ch=cur.chm[chap];const T_=$('tr').value;
  setTitle(bn(BK(book)));
  const total=(cur.byCh[chap]||[]).length;
- $('sub').innerHTML=`<b>${t('chapter')} ${ch.id}</b> — ${chAr(ch)?`<span dir="rtl" style="font-family:Amiri,serif;font-size:1.1rem">${esc(chAr(ch))}</span> `:''}<span dir="ltr">${LANG==='ar'&&chAr(ch)?'':esc(ch.english)}</span> · ${list.length}${list.length!==total?' '+t('ofN')+' '+total:''} ${t('inCh')}`;
+ $('sub').innerHTML=`<b>${t('chapter')} ${ch.id}</b> — ${chAr(ch)?`<span dir="rtl" style="font-family:'Amiri Quran',Amiri,serif;font-size:1.1rem">${esc(chAr(ch))}</span> `:''}<span dir="ltr">${LANG==='ar'&&chAr(ch)?'':esc(ch.english)}</span> · ${list.length}${list.length!==total?' '+t('ofN')+' '+total:''} ${t('inCh')}`;
  $('out').onclick=null;
  const sl=list.slice(page*PAGE,(page+1)*PAGE);
  $('out').innerHTML=sl.map(h=>{

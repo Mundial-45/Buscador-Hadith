@@ -20,3 +20,6 @@ Libros: Bujari, Muslim, Abu Dawud, At-Tirmidhi, An-Nasa'i, Ibn Maja, Muwatta Mal
 `data/*.js` se generan a partir de [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api) (Unlicense): texto árabe (`ara-*`), traducción inglesa (`eng-*`), traducción francesa (`fra-*`, no existe para At-Tirmidhi), secciones, **numeración estándar** y **grados por calificador** (Al-Albani, Zubair Ali Zai, Darussalam…) en Abu Dawud, At-Tirmidhi, An-Nasa'i e Ibn Maja. Bujari y Muslim no traen grado en esa fuente. Se envuelven en `window.H.<libro>=...` para que funcionen con `file://`.
 
 Las traducciones inglesas pueden tener derechos de sus traductores.
+
+## Tipografía
+El texto árabe usa Amiri Quran / Amiri (licencia OFL, en `fonts/`), la misma que ZAD.
