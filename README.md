@@ -2,7 +2,9 @@
 
 Lector local (sin servidor ni internet) de los 6 libros: Sahih al-Bujari, Sahih Muslim, Sunan Abu Dawud, Jami at-Tirmidhi, Sunan an-Nasa'i y Sunan Ibn Maja.
 
-Abre `index.html` (buscador) o `leer.html` (lector con capítulos) en el navegador.
+Abre `index.html`: pantalla de inicio con tarjetas (como la app Zad al-Qulub): primero el buscador y luego los 10 libros. Al entrar en un libro salen sus capítulos y después los hadices. Interfaz en español, árabe, francés e inglés; hadices en árabe, inglés y francés (el español no está disponible todavía).
+
+`buscar.html` = buscador, `leer.html` = lector por libro y capítulo.
 
 Libros: Bujari, Muslim, Abu Dawud, At-Tirmidhi, An-Nasa'i, Ibn Maja, Muwatta Malik, 40 de an-Nawawi, 40 Qudsi y 40 de Shah Waliullah Dehlawi.
 
