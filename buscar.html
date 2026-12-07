@@ -12,7 +12,7 @@
 body.dark{--bg:#121816;--card:#1b2420;--tx:#e6ece8;--mut:#93a39a;--ac:#4cc58a;--bd:#2c3a33;--hl:#6b5a10}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--tx)}
-header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--bd);padding:10px 14px}
+header{position:static;background:var(--card);border-bottom:1px solid var(--bd);padding:10px 14px}
 h1{font-size:17px;margin:0 0 8px;color:var(--ac)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .books label{padding:5px 10px;border:1px solid var(--bd);border-radius:20px;cursor:pointer;font-size:13px;user-select:none}
@@ -71,7 +71,7 @@ renderHeader();
 function renderHeader(){
  $('hd').innerHTML=`<h1>🔎 ${S('title')} · <a href="index.html" style="color:var(--ac)">🏠 ${S('home')}</a></h1>
  <div class="row" style="margin-top:8px">
-  <textarea id="q" rows="3" dir="rtl" placeholder="${S('ph')}" autofocus style="flex:1;min-width:240px;font-family:'Amiri Quran','Amiri',serif;font-size:20px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"></textarea>
+  <textarea id="q" rows="2" dir="rtl" placeholder="${S('ph')}" autofocus style="flex:1;min-width:240px;font-family:'Amiri Quran','Amiri',serif;font-size:20px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"></textarea>
   <button id="go">${S('go')}</button>
  </div>
  <div class="row" style="margin-top:14px;padding-top:12px;border-top:2px dashed var(--bd)">
@@ -109,12 +109,13 @@ function gOk(h){
  if(c==='sin')return !gs.length;
  return gs.some(x=>(!w||x.n===w)&&(!c||gcls(x.g)===c));
 }
-function nmap(text,mask){
+function nmap(text,mask,kh){
  // texto normalizado + mapa a posiciones originales; puntuación = espacio
  let n='',map=[],prevSp=true;
  for(let i=0;i<text.length;i++){
   let c=text[i];
-  if(DIA.test(c)||SKIP.test(c))continue;
+  if(DIA.test(c)||(kh?c==='\u0640':SKIP.test(c)))continue;
+  if(kh&&/[ؤئ]/.test(c))c='ء';
   if(!ISL.test(c)||(mask&&!mask[i])){ if(!prevSp){n+=' ';map.push(i);prevSp=true} continue }
   c=c.replace(/[أإآٱ]/,'ا').replace(/ى/,'ي').replace(/ة/,'ه').replace(/ک/,'ك').replace(/ی/,'ي').toLowerCase();
   n+=c;map.push(i);prevSp=false;
@@ -216,7 +217,7 @@ function render(){
  out.innerHTML=slice.map(r=>card(r.b,r.h,t,r.note)).join('')||'<div class="info">Sin resultados.</div>';
  const pages=Math.ceil(results.length/PAGE);
  $('pg').innerHTML=pages>1?`<button class="sec" ${page?'':'disabled'} onclick="go(-1)">◀</button><span>${page+1} / ${pages}</span><button class="sec" ${page<pages-1?'':'disabled'} onclick="go(1)">▶</button>`:'';
- scrollTo(0,0);
+ $('info').scrollIntoView({block:'start'});
 }
 function go(d){page+=d;render()}
 function eq(a,i,b,j,n){for(let k=0;k<n;k++)if(a[i+k]!==b[j+k])return false;return true}
@@ -336,18 +337,18 @@ async function search(){
 let KWRES=null;
 function kwRe(w){const p='(?:و|ف)?(?:ال|بال|لل|كال|ب|ل|ك)?',x='(?:ه|ها|هم|هما|ي|نا|ك|كم|ان|ين|ون|ات|ا)?';return new RegExp('^'+p+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+x+'$')}
 function kwHtml(h){
- const A=nmap(h.arabic,null);const ws=A.n.split(' ').filter(Boolean);const rg=[];let p=0;const n=A.n;
+ const A=nmap(h.arabic,null,true);const ws=A.n.split(' ').filter(Boolean);const rg=[];let p=0;const n=A.n;
  while(p<n.length){if(n[p]===' '){p++;continue}let q=p;while(q<n.length&&n[q]!==' ')q++;rg.push([A.map[p],A.map[q-1]+1]);p=q}
  let o='',last=0;ws.forEach((w,i)=>{if(KWRES.some(r=>r.test(w))){o+=esc(h.arabic.slice(last,rg[i][0]))+'<mark>'+esc(h.arabic.slice(rg[i][0],rg[i][1]))+'</mark>';last=rg[i][1]}});
  return o+esc(h.arabic.slice(last));
 }
 async function kwSearch(){
- const q=norm($('kw').value).split(' ').filter(Boolean);if(!q.length)return;
+ const q=nmap($('kw').value,null,true).n.trim().split(' ').filter(Boolean);if(!q.length)return;
  $('info').textContent=S('loading');ONLYQ=false;RAWQ='';mode='none';terms={ar:[],en:[]};
  try{await Promise.all(BOOKS.map(b=>loadBook(b.k)))}catch(e){$('out').innerHTML='<div class="err">'+e.message+'</div>';return}
  const res=q.map(kwRe);KWRES=res;results=[];const counts={};
  BOOKS.forEach(bk=>{const d=H[bk.k];const b={k:bk.k,short:bn(bk),chm:d.chm};let c=0;
-  d.hadiths.forEach(h=>{const w=WRD(h);if(res.every(r=>w.some(x=>r.test(x)))){results.push({b,h,note:null});c++}});counts[b.short]=c});
+  d.hadiths.forEach(h=>{const w=h.kwW||(h.kwW=nmap(h.arabic,null,true).n.split(' ').filter(Boolean));if(res.every(r=>w.some(x=>r.test(x)))){results.push({b,h,note:null});c++}});counts[b.short]=c});
  page=0;$('info').textContent=results.length+' '+S('results')+' — '+Object.entries(counts).filter(([k,v])=>v).map(([k,v])=>k+': '+v).join(' · ');
  render();
 }
