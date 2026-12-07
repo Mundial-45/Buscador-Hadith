@@ -11,7 +11,7 @@
 topbar('📖 '+t('app'),null);
 const c=document.getElementById('cards');
 c.innerHTML=`<a class="card wide g0" href="buscar.html"><div class="ic">🔎</div><div class="tx"><div class="t1">${t('search')}</div><div class="t2">${t('searchSub')}</div></div></a>`+
-BOOKS.map((b,i)=>`<a class="card g${i+1}" href="leer.html#b=${b.k}"><div class="ic">${b.ic}</div><div class="tx"><div class="ar">${b.ar}</div>${LANG==='ar'?'':`<div class="t1" style="font-size:1rem">${bn(b)}</div>`}<div class="t2">${b.c.toLocaleString(LANG)} ${t('hadiths')}</div>${b.ch>1?`<div class="t2">${b.ch} ${t('chapters')}</div>`:''}</div></a>`).join('');
+BOOKS.map((b,i)=>`<a class="card g${i+1}" href="leer.html#b=${b.k}"><div class="ic">${b.ic}</div><div class="tx"><div class="ar">${b.ar}</div>${LANG==='ar'?'':`<div class="t1" style="font-size:1rem">${bn(b)}</div>`}<div class="t2">${b.c.toLocaleString(LANG)} ${t('hadiths')}</div></div></a>`).join('');
 document.getElementById('soon').remove();
 document.getElementById('foot').textContent='hadith-api · fawazahmed0';
 </script>
