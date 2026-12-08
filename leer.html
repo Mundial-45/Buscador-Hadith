@@ -42,7 +42,7 @@ let book=null,cur=null,chap=null,list=[],page=0,focusId=null;
 const BK=k=>BOOKS.find(b=>b.k===k);
 function esc(s){return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 function gcls(g){g=(g||'').toLowerCase();if(/da.?if|maudu|munkar|shadh|mawdu/.test(g))return 'daif';if(g.includes('hasan'))return 'hasan';if(g.includes('sahih'))return 'sahih';return 'otro'}
-function arHtml(x){const idx=[];for(let i=0;i<x.length;i++)if('"“”«»'.includes(x[i]))idx.push(i);if(!idx.length)return esc(x);let o='',l=0;for(let k=0;k<idx.length;k+=2){const a=idx[k],b=k+1<idx.length?idx[k+1]+1:x.length;o+=esc(x.slice(l,a))+'<span class="q">'+esc(x.slice(a,b))+'</span>';l=b}return o+esc(x.slice(l))}
+function arHtml(x){return esc(x)}
 function load(k){return new Promise((res,rej)=>{if(H[k]&&H[k].byCh)return res(H[k]);const s=document.createElement('script');s.src='data/'+k+'.js';s.onload=()=>{const d=H[k];d.byCh={};d.hadiths.forEach(h=>(d.byCh[h.chapterId]=d.byCh[h.chapterId]||[]).push(h));d.chm={};d.chapters.forEach(c=>d.chm[c.id]=c);res(d)};s.onerror=()=>rej(new Error('data/'+k+'.js'));document.head.appendChild(s)})}
 const go=(h)=>{location.hash=h};
 topbar('',()=>{if(chap!=null&&cur&&cur.chapters.length>1)go('b='+book);else location.href='index.html'});
